@@ -3,3 +3,4 @@
 defaults:
   - _self_
   - data: amazon
+  - split: default

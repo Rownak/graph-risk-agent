@@ -35,3 +35,27 @@ Created: `pyproject.toml`, `.python-version`, `Makefile`, `uv.lock`, `configs/co
 
 ### Results
 None yet (no `results/*.json` until phase 1.3).
+
+## Phase 1.2: Split harness and label hygiene
+
+### Implemented
+- **1.2.1 Splits:** `make_splits(graph, seed, ratios)` shuffles each class with `default_rng(seed)` and cuts 40/20/40 over **labeled nodes only**. `get_splits(graph, seed, cfg.split)` saves to `artifacts/<dataset>/splits/seed_{k}.npz` and reloads rather than regenerating. A saved file whose size does not match the graph's labeled count raises. Ratios and seeds live in `configs/split/default.yaml` (added to the root defaults list).
+- **1.2.2 Label view:** `train_label_view(graph, split)` returns 1/0 for train nodes and -1 for val, test and unlabeled nodes.
+- **1.2.3 Results writer:** `write_result(exp, dataset, metrics_per_seed, config, allow_partial=False)` writes `results/<dataset>/<exp>.json` with per-seed values, mean and sample std (ddof=1), config, git hash, seeds and timestamp. It refuses fewer than 5 seeds unless `allow_partial=True` (recorded in the file) and refuses seeds with differing metric names.
+
+### Decisions and assumptions
+- Std is the sample std (ddof=1). Say if you prefer the population std.
+- `git_hash` is `HEAD` only. It does not flag uncommitted changes, so a result made on a dirty tree carries the last commit's hash.
+- Spec names (`make_splits`, `get_splits`) differ from the task text's `splits(seed)`, following SPEC-data.
+- Split and label-view tests run on a synthetic graph (different relation names, 100 unlabeled nodes) plus one real-Amazon check across seeds 0-4.
+
+### Results (Amazon, seeds 0-4; sizes identical across seeds)
+train 3,455 / val 1,728 / test 3,456. Fraud rate train 9.49% / val 9.49% / test 9.52%. Train-label view exposes 3,455 labels.
+
+### Files
+Created: `src/graph_risk_agent/data/{splits,label_view}.py`, `src/graph_risk_agent/results.py`, `configs/split/default.yaml`, `tests/data/{conftest,test_splits,test_label_view}.py`, `tests/test_results.py`, `dev_test/phase_1_2.py`. Modified: `configs/config.yaml`.
+
+### Tests and commands
+- `uv run ruff check . && uv run pytest` -> 20 passed, 1 deselected (live); includes phase 1.1's tests
+- `uv run python -m dev_test.phase_1_2` -> prints sizes and fraud rates above
+- `make lint test`: not run. `make` is not on this shell's PATH.

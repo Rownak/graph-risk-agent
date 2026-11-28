@@ -1,0 +1,4 @@
+# Fixed across all experiments. Do not sweep these (CLAUDE.md research rules).
+ratios: {train: 0.4, val: 0.2, test: 0.4}
+seeds: [0, 1, 2, 3, 4]
+dir: artifacts          # splits are saved under <dir>/<dataset>/splits/

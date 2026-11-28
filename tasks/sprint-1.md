@@ -47,39 +47,39 @@ Every phase ends with pytest tests in `tests/`, a `dev_test/phase_1_N.py` script
 - [x] The dataset stats are verified and logged. The loader choice is recorded
 
 ## Phase 1.2: Split harness and label hygiene
-#### - [ ] Task 1.2.1: Stratified 40/20/40 splits for seeds 0–4
+#### - [x] Task 1.2.1: Stratified 40/20/40 splits for seeds 0–4
 **Description:** Generate deterministic stratified splits per seed and persist them, so every model in every sprint uses identical indices.
 **Acceptance criteria:**
-- [ ] `splits(seed)` returns disjoint train/val/test indices covering all labeled nodes (none of the unlabeled), with fraud rates within ±0.5 pp of each other
-- [ ] It is deterministic: two calls for the same seed match, and different seeds differ
-- [ ] The splits are saved to `artifacts/<dataset>/splits/seed_{k}.npz` and reloaded rather than regenerated
+- [x] `splits(seed)` returns disjoint train/val/test indices covering all labeled nodes (none of the unlabeled), with fraud rates within ±0.5 pp of each other
+- [x] It is deterministic: two calls for the same seed match, and different seeds differ
+- [x] The splits are saved to `artifacts/<dataset>/splits/seed_{k}.npz` and reloaded rather than regenerated
 **Verification:** `uv run pytest tests/data/test_splits.py`
 **Dependencies:** 1.1.2
 **Files likely touched:** `src/graph_risk_agent/data/splits.py`, `tests/data/test_splits.py`
 **Size:** S
 
-#### - [ ] Task 1.2.2: Train-labels-only view
+#### - [x] Task 1.2.2: Train-labels-only view
 **Description:** Provide the label view the agent tools are allowed to see: the train label for train nodes, `unknown` for val and test nodes (confirmed decision).
 **Acceptance criteria:**
-- [ ] `train_label_view(seed)` returns 1, 0 or −1 (unknown) per node
-- [ ] A test asserts that every val and test node is −1 and that every train node matches `y`
+- [x] `train_label_view(seed)` returns 1, 0 or −1 (unknown) per node
+- [x] A test asserts that every val and test node is −1 and that every train node matches `y`
 **Verification:** `uv run pytest tests/data/test_label_view.py`
 **Dependencies:** 1.2.1
 **Files likely touched:** `src/graph_risk_agent/data/label_view.py`, `tests/data/test_label_view.py`
 **Size:** XS
 
-#### - [ ] Task 1.2.3: Results writer
+#### - [x] Task 1.2.3: Results writer
 **Description:** A single writer for `results/<dataset>/<exp>.json` that stamps the config, git hash, seeds and timestamp, so nothing is ever hand-written (CLAUDE.md research rules).
 **Acceptance criteria:**
-- [ ] `write_result(exp, metrics_per_seed, config)` writes the per-seed values plus mean ± std, the config and `git rev-parse HEAD`
-- [ ] It refuses to write if fewer than 5 seeds are present, unless `allow_partial=True`, which is recorded in the file
+- [x] `write_result(exp, metrics_per_seed, config)` writes the per-seed values plus mean ± std, the config and `git rev-parse HEAD`
+- [x] It refuses to write if fewer than 5 seeds are present, unless `allow_partial=True`, which is recorded in the file
 **Verification:** `uv run pytest tests/test_results.py`
 **Dependencies:** 1.1.1
 **Files likely touched:** `src/graph_risk_agent/results.py`, `tests/test_results.py`
 **Size:** S
 
-#### - [ ] Checkpoint 1.2
-- [ ] All tests pass, including phase 1.1's. `dev_test/phase_1_2.py` prints the split sizes and fraud rates per seed
+#### - [x] Checkpoint 1.2
+- [x] All tests pass, including phase 1.1's. `dev_test/phase_1_2.py` prints the split sizes and fraud rates per seed
 
 ## Phase 1.3: XGBoost score, calibration and scores table
 #### - [ ] Task 1.3.1: XGBoost on 5 seeds
