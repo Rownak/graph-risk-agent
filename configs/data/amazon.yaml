@@ -1,0 +1,15 @@
+name: amazon
+format: mat
+path: data/raw/Amazon/Amazon.mat
+mat_keys:
+  features: features
+  label: label
+  relations: {upu: net_upu, usu: net_usu, uvu: net_uvu}
+unlabeled: {first_n: 3305}
+expected:
+  num_nodes: 11944
+  num_features: 25
+  num_labeled: 8639
+  fraud_rate: 0.0950
+  fraud_rate_tol: 0.001
+  edges: {upu: 351216, usu: 7132958, uvu: 2073474}

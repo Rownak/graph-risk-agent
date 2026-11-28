@@ -1,0 +1,15 @@
+name: yelpchi
+format: mat
+path: data/raw/YelpChi/YelpChi.mat
+mat_keys:
+  features: features
+  label: label
+  relations: {rur: net_rur, rtr: net_rtr, rsr: net_rsr}
+unlabeled: null
+expected:
+  num_nodes: 45954
+  num_features: 32
+  num_labeled: 45954
+  fraud_rate: 0.1453
+  fraud_rate_tol: 0.001
+  edges: {rur: 98630, rtr: 1147232, rsr: 6805486}

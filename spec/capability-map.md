@@ -1,6 +1,6 @@
 # Capability map: graph-risk-agent MVP
 
-Status: proposed
+Status: approved
 Sources: `docs/project_description.md`, `docs/intent/graph-risk-agent-mvp.md`
 
 Build order: `data → models → decision → agent → deploy`

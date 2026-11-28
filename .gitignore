@@ -224,3 +224,13 @@ __marimo__/
 
 # docs
 GUIDE.md
+
+# data
+/data/
+# project
+artifacts/
+outputs/
+multirun/
+.env
+*.pem
+credentials*

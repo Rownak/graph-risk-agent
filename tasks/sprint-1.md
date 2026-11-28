@@ -7,50 +7,52 @@ End-to-end check: `make train && uv run score-case <band_user_id>` → JSON that
 Every phase ends with pytest tests in `tests/`, a `dev_test/phase_1_N.py` script and an update to `dev_docs/execution_logs/sprint-1.md` (CLAUDE.md).
 
 ## Phase 1.1: Scaffold and the riskiest dependencies first
-#### - [ ] Task 1.1.1: Scaffold the uv project
-**Description:** Create the Python 3.11 uv project with the `src/graph_risk_agent` layout, ruff, pytest and a Makefile skeleton, so every later task has a home. Add the dependencies only after they are approved (plan.md).
+#### - [x] Task 1.1.1: Scaffold the uv project
+**Description:** Create the Python 3.11 uv project with the `src/graph_risk_agent` layout, ruff, pytest and a Makefile skeleton, so every later task has a home. The dependencies are approved in plan.md (including `hydra-core`). Pin Python 3.11 with `uv python install 3.11`. Add the Hydra root config `configs/config.yaml` with `dataset: amazon` in its defaults list.
 **Acceptance criteria:**
-- [ ] `uv sync` succeeds, and `uv run ruff check .` and `uv run pytest` pass (one trivial import test)
-- [ ] The Makefile has `train`, `test` and `lint` targets (stubs are fine)
-- [ ] `artifacts/`, `.env` and credentials are git-ignored
+- [x] `uv sync` succeeds, and `uv run ruff check .` and `uv run pytest` pass (one trivial import test)
+- [x] `compose_config(overrides)` (Hydra compose API) returns the default config, and `dataset=yelpchi` switches the data group (one test)
+- [x] The Makefile has `train`, `test` and `lint` targets (stubs are fine)
+- [x] `artifacts/`, `.env` and credentials are git-ignored
 **Verification:** `uv sync && uv run ruff check . && uv run pytest`
 **Dependencies:** None (dependency approval)
-**Files likely touched:** `pyproject.toml`, `Makefile`, `src/graph_risk_agent/__init__.py`, `tests/test_import.py`, `.gitignore`
+**Files likely touched:** `pyproject.toml`, `Makefile`, `src/graph_risk_agent/__init__.py`, `src/graph_risk_agent/config.py`, `configs/config.yaml`, `tests/test_import.py`, `.gitignore`
 **Size:** S
 
-#### - [ ] Task 1.1.2: Load the Amazon fraud graph and verify its stats
-**Description:** Load `FraudAmazonDataset` through DGL. If DGL won't install on Windows / Python 3.11, fall back to `Amazon.mat` via `scipy.io`. Return features, labels and the three relation adjacencies in one library-neutral structure. This is the riskiest task, so it goes first.
+#### - [x] Task 1.1.2: Config-driven graph loader, verified on Amazon and YelpChi
+**Description:** Implement `load_graph(cfg)` for the `.mat` format (scipy.io), driven by `configs/data/<name>.yaml` (see `spec/SPEC-data.md`). DGL is not used. It returns a library-neutral `Graph`. Add `amazon.yaml` and `yelpchi.yaml`. Keep `data/raw/` out of git. The pipeline in later tasks runs on Amazon only.
 **Acceptance criteria:**
-- [ ] `load_amazon()` returns `x` (N×25), `y` (N), and the `upu`, `usu` and `uvu` edge lists, with no DGL types in the return value
-- [ ] It logs the node count, fraud rate and edge count per relation. A test checks them against the doc's figures (about 11.9K nodes, about 9.5% fraud) within tolerance, and the actual values are recorded in the execution log
-- [ ] The loader used (DGL or `.mat`) is recorded in the execution log
+- [x] `load_graph(compose_config(["dataset=amazon"]).data)` returns a `Graph` with `x` (N×F), `y`, a `labeled` mask, and `relations` as `dict[name, (E,2) int64]` (both directions, as stored), with no scipy-sparse or DGL types. Relation names and feature count come from the config. A missing file raises a clear error
+- [x] It logs N, labeled count, fraud rate among labeled nodes, and edges per relation, then checks them against the `expected` block of the config within tolerance. A mismatch raises
+- [x] Amazon: N 11,944, F 25, 8,639 labeled (nodes 0–3304 unlabeled), fraud 9.50% of labeled, edges 351,216 / 7,132,958 / 2,073,474. YelpChi: N 45,954, F 32, all labeled, fraud 14.53%, edges 98,630 / 1,147,232 / 6,805,486. Both tests also check that the edge counts are twice the paper's Table 2
+- [x] The execution log records the actual stats and the `.mat` keys used per dataset
 **Verification:** `uv run pytest tests/data/test_load.py && uv run python -m dev_test.phase_1_1`
 **Dependencies:** 1.1.1
-**Files likely touched:** `src/graph_risk_agent/data/load.py`, `tests/data/test_load.py`, `dev_test/phase_1_1.py`
+**Files likely touched:** `src/graph_risk_agent/data/load.py`, `configs/data/amazon.yaml`, `configs/data/yelpchi.yaml`, `tests/data/test_load.py`, `dev_test/phase_1_1.py`
 **Size:** M
 
-#### - [ ] Task 1.1.3: Bedrock smoke call
-**Description:** Make one live Converse call to the configured Sonnet 5.5 model with a trivial tool definition, to prove model access, the region and tool-use support on day 1.
+#### - [x] Task 1.1.3: Bedrock smoke call
+**Description:** Make one live Converse call to the configured Amazon Nova Micro model with a trivial tool definition, to prove model access, the region and tool-use support on day 1.
 **Acceptance criteria:**
-- [ ] `configs/agent.toml` holds the model ID, region and `tau`. No credentials live in the repo
-- [ ] `bedrock_client.converse(...)` returns a tool-use block for a prompt that requires the tool
-- [ ] The live test is marked `@pytest.mark.live` and skipped by default. Unit tests use a stubbed client
+- [x] `configs/agent/default.yaml` holds the model ID, region and `tau`. No credentials live in the repo
+- [x] `bedrock_client.converse(...)` returns a tool-use block for a prompt that requires the tool
+- [x] The live test is marked `@pytest.mark.live` and skipped by default. Unit tests use a stubbed client
 **Verification:** `uv run pytest -m live tests/agent/test_bedrock_smoke.py`
 **Dependencies:** 1.1.1
-**Files likely touched:** `src/graph_risk_agent/agent/bedrock.py`, `configs/agent.toml`, `tests/agent/test_bedrock_smoke.py`
+**Files likely touched:** `src/graph_risk_agent/agent/bedrock.py`, `configs/agent/default.yaml`, `tests/agent/test_bedrock_smoke.py`
 **Size:** S
 
-#### - [ ] Checkpoint 1.1
-- [ ] `uv run pytest` passes, and the live Bedrock test passed once (output in the execution log)
-- [ ] The dataset stats are verified and logged. The loader choice is recorded
+#### - [x] Checkpoint 1.1
+- [x] `uv run pytest` passes, and the live Bedrock test passed once (output in the execution log)
+- [x] The dataset stats are verified and logged. The loader choice is recorded
 
 ## Phase 1.2: Split harness and label hygiene
 #### - [ ] Task 1.2.1: Stratified 40/20/40 splits for seeds 0–4
 **Description:** Generate deterministic stratified splits per seed and persist them, so every model in every sprint uses identical indices.
 **Acceptance criteria:**
-- [ ] `splits(seed)` returns disjoint train/val/test indices covering all nodes, with fraud rates within ±0.5 pp of each other
+- [ ] `splits(seed)` returns disjoint train/val/test indices covering all labeled nodes (none of the unlabeled), with fraud rates within ±0.5 pp of each other
 - [ ] It is deterministic: two calls for the same seed match, and different seeds differ
-- [ ] The splits are saved to `artifacts/splits/seed_{k}.npz` and reloaded rather than regenerated
+- [ ] The splits are saved to `artifacts/<dataset>/splits/seed_{k}.npz` and reloaded rather than regenerated
 **Verification:** `uv run pytest tests/data/test_splits.py`
 **Dependencies:** 1.1.2
 **Files likely touched:** `src/graph_risk_agent/data/splits.py`, `tests/data/test_splits.py`
@@ -67,7 +69,7 @@ Every phase ends with pytest tests in `tests/`, a `dev_test/phase_1_N.py` script
 **Size:** XS
 
 #### - [ ] Task 1.2.3: Results writer
-**Description:** A single writer for `results/<exp>.json` that stamps the config, git hash, seeds and timestamp, so nothing is ever hand-written (CLAUDE.md research rules).
+**Description:** A single writer for `results/<dataset>/<exp>.json` that stamps the config, git hash, seeds and timestamp, so nothing is ever hand-written (CLAUDE.md research rules).
 **Acceptance criteria:**
 - [ ] `write_result(exp, metrics_per_seed, config)` writes the per-seed values plus mean ± std, the config and `git rev-parse HEAD`
 - [ ] It refuses to write if fewer than 5 seeds are present, unless `allow_partial=True`, which is recorded in the file
@@ -83,19 +85,19 @@ Every phase ends with pytest tests in `tests/`, a `dev_test/phase_1_N.py` script
 #### - [ ] Task 1.3.1: XGBoost on 5 seeds
 **Description:** Train feature-only XGBoost per seed, using early stopping on validation only, and report the E1 tabular metrics. This is the first E1 row.
 **Acceptance criteria:**
-- [ ] `results/e1_xgb.json` holds AUC-PR, ROC-AUC and recall at 90% precision on test, as mean ± std over seeds 0–4
+- [ ] `results/<dataset>/e1_xgb.json` holds AUC-PR, ROC-AUC and recall at 90% precision on test, as mean ± std over seeds 0–4
 - [ ] A test confirms the training code never receives test indices before final evaluation (only val is passed to early stopping)
-- [ ] The seed-0 model is saved to `artifacts/models/xgb_seed0.json`
+- [ ] The seed-0 model is saved to `artifacts/<dataset>/models/xgb_seed0.json`
 **Verification:** `uv run python -m graph_risk_agent.models.xgb --seeds 0-4 && uv run pytest tests/models/test_xgb.py`
 **Dependencies:** 1.2.1, 1.2.3
-**Files likely touched:** `src/graph_risk_agent/models/xgb.py`, `configs/xgb.toml`, `tests/models/test_xgb.py`
+**Files likely touched:** `src/graph_risk_agent/models/xgb.py`, `configs/model/xgb.yaml`, `tests/models/test_xgb.py`
 **Size:** M
 
 #### - [ ] Task 1.3.2: Isotonic calibration on validation
 **Description:** Fit isotonic regression on validation scores per seed. Report ECE and Brier before and after on test. Sprint 3's E4 reuses this code.
 **Acceptance criteria:**
-- [ ] The calibrator is fit on val only, and the seed-0 calibrator is saved to `artifacts/models/xgb_seed0_iso.pkl`
-- [ ] `results/calib_xgb.json` holds ECE (15 bins) and Brier, before and after, as mean ± std over 5 seeds
+- [ ] The calibrator is fit on val only, and the seed-0 calibrator is saved to `artifacts/<dataset>/models/xgb_seed0_iso.pkl`
+- [ ] `results/<dataset>/calib_xgb.json` holds ECE (15 bins) and Brier, before and after, as mean ± std over 5 seeds
 **Verification:** `uv run pytest tests/decision/test_calibrate.py`
 **Dependencies:** 1.3.1
 **Files likely touched:** `src/graph_risk_agent/decision/calibrate.py`, `tests/decision/test_calibrate.py`
@@ -104,15 +106,15 @@ Every phase ends with pytest tests in `tests/`, a `dev_test/phase_1_N.py` script
 #### - [ ] Task 1.3.3: Batch scores table
 **Description:** Score every node with the seed-0 model and calibrator, and write the scores table that the tools, and later DynamoDB, read.
 **Acceptance criteria:**
-- [ ] `artifacts/scores.csv` has columns `user_id, score_raw, score_cal, band, split, model_id`, one row per node, where `band` ∈ {clear, review, block} from the provisional thresholds in `configs/decision.toml`
+- [ ] `artifacts/<dataset>/scores.csv` has columns `user_id, score_raw, score_cal, band, split, model_id`, one row per labeled node (Amazon: 8,639), where `band` ∈ {clear, review, block} from the provisional thresholds in `configs/decision/default.yaml`
 - [ ] The band counts are logged, and a test checks the schema and the row count
 **Verification:** `uv run python -m graph_risk_agent.decision.batch_score && uv run pytest tests/decision/test_batch_score.py`
 **Dependencies:** 1.3.2
-**Files likely touched:** `src/graph_risk_agent/decision/batch_score.py`, `configs/decision.toml`, `tests/decision/test_batch_score.py`
+**Files likely touched:** `src/graph_risk_agent/decision/batch_score.py`, `configs/decision/default.yaml`, `tests/decision/test_batch_score.py`
 **Size:** S
 
 #### - [ ] Checkpoint 1.3
-- [ ] All tests pass. `results/e1_xgb.json` and `results/calib_xgb.json` exist with 5 seeds
+- [ ] All tests pass. `results/<dataset>/e1_xgb.json` and `results/<dataset>/calib_xgb.json` exist with 5 seeds
 - [ ] Sanity check: XGBoost AUC-PR is in a plausible range for this dataset. If it looks too good, check for leakage before moving on
 
 ## Phase 1.4: 1-tool agent, gate and CLI
@@ -166,7 +168,7 @@ Every phase ends with pytest tests in `tests/`, a `dev_test/phase_1_N.py` script
 **Acceptance criteria:**
 - [ ] `rm -rf artifacts && make train` regenerates the splits, models, `scores.csv` and both results files
 - [ ] A rerun reproduces the same metrics (fixed seeds)
-**Verification:** `make train` run twice, then diff the two `results/e1_xgb.json` metric blocks
+**Verification:** `make train` run twice, then diff the two `results/<dataset>/e1_xgb.json` metric blocks
 **Dependencies:** 1.3.3
 **Files likely touched:** `Makefile`, `dev_test/phase_1_5.py`
 **Size:** XS
@@ -187,6 +189,6 @@ Every phase ends with pytest tests in `tests/`, a `dev_test/phase_1_N.py` script
 ## Sprint 1 gate
 - [ ] `make train && uv run score-case <band_user_id>` returns schema-valid JSON with the correct `route`, and an out-of-band ID returns `route = rule`
 - [ ] Regression check: none, since this is the first sprint. `uv run pytest` passes in full
-- [ ] All task acceptance criteria above are met. `results/e1_xgb.json` and `results/calib_xgb.json` have 5 seeds and a git hash
+- [ ] All task acceptance criteria above are met. `results/<dataset>/e1_xgb.json` and `results/<dataset>/calib_xgb.json` have 5 seeds and a git hash
 - [ ] The execution log is complete. The sprint-1 status is set to done in `tasks/plan.md`
 - [ ] Human reviewed before sprint 2 starts
