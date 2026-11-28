@@ -59,3 +59,45 @@ Created: `src/graph_risk_agent/data/{splits,label_view}.py`, `src/graph_risk_age
 - `uv run ruff check . && uv run pytest` -> 20 passed, 1 deselected (live); includes phase 1.1's tests
 - `uv run python -m dev_test.phase_1_2` -> prints sizes and fraud rates above
 - `make lint test`: not run. `make` is not on this shell's PATH.
+
+## Phase 1.3: XGBoost score, calibration and scores table
+
+### Implemented
+- **1.3.1 XGBoost:** `models/xgb.py` trains feature-only XGBoost per seed with early stopping on val only (`train_xgb` has no test parameter). Test is used only after training, for AUC-PR, ROC-AUC and recall at 90% precision. All five models are saved to `artifacts/amazon/models/xgb_seed{k}.json` (the task asks for seed 0; the others are needed by calibration). Fixed hyperparameters in `configs/model/xgb.yaml`, no tuning in sprint 1.
+- **1.3.2 Calibration:** `decision/calibrate.py` fits isotonic regression on val only (clipped to [0, 1]) and reports ECE (15 equal-width bins) and Brier before and after on test. The seed-0 calibrator is saved to `artifacts/amazon/models/xgb_seed0_iso.pkl`.
+- **1.3.3 Scores table:** `decision/{bands,batch_score}.py` write `artifacts/amazon/scores.csv` with columns `user_id, score_raw, score_cal, band, split, model_id`, one row per labeled node (8,639). Bands use `configs/decision/default.yaml` (0.3 / 0.8, provisional).
+
+### Results (Amazon, test split, mean ± std over seeds 0-4; sample std)
+| File | Metric | Value |
+|---|---|---|
+| `results/amazon/e1_xgb.json` | AUC-PR | 0.9228 ± 0.0052 |
+| | ROC-AUC | 0.9818 ± 0.0029 |
+| | Recall at 90% precision | 0.8316 ± 0.0174 |
+| `results/amazon/calib_xgb.json` | ECE before → after | 0.0322 ± 0.0214 → 0.0076 ± 0.0018 |
+| | Brier before → after | 0.0233 ± 0.0043 → 0.0200 ± 0.0016 |
+
+Calibration is not uniformly better: for seed 4 both ECE (0.0088 → 0.0089) and Brier (0.0207 → 0.0221) are slightly worse after calibration. Reported as is.
+
+Scores table (seed-0 model): clear 7,857, review 128, block 654. Review by split: train 52, val 27, test 49.
+
+### Sanity check on the high AUC-PR (checkpoint 1.3 asks for a leakage check)
+0.92 AUC-PR is high next to CARE-GNN's ~0.89 AUC, but that paper's own result says features alone carry most of the signal on Amazon (§4.3). Checks run on seed 0 (throwaway script, not in the repo):
+- Training on shuffled labels gives AUC-PR 0.094 and ROC-AUC 0.489 on test, i.e. chance (fraud rate is 9.5%), so the pipeline does not leak labels through the split or features.
+- The best single feature has |corr| 0.654 with the label, so one strong feature explains a lot.
+- 91 of 3,456 test rows (2.6%) have an exact feature duplicate in train. This is a property of the data, not a split bug, and it gives a small optimistic bias.
+
+### Assumptions and issues for review
+- `tau` stays in `configs/agent/default.yaml` (task 1.1.3 puts it there). `SPEC-decision` listed it in the decision config. I did not duplicate it.
+- **The review band is thin:** 0.3 ≤ s < 0.8 holds only 49 test cases. E5's planned ~300 cases cannot be drawn from it, and task 1.5.2 needs 20 review cases from val (27 available). Sprint 3's band choice needs to account for this.
+- Train rows in the table have optimistic scores (the model saw their labels); the `split` column flags them.
+- `models/xgb.py` accepts `--seeds` plus Hydra overrides (`dataset=...`).
+
+### Files
+Created: `src/graph_risk_agent/models/{__init__,xgb}.py`, `src/graph_risk_agent/decision/{__init__,calibrate,bands,batch_score}.py`, `configs/model/xgb.yaml`, `configs/decision/default.yaml`, `tests/models/test_xgb.py`, `tests/decision/{test_calibrate,test_batch_score}.py`, `dev_test/phase_1_3.py`. Modified: `configs/config.yaml` (model, decision and agent groups), `src/graph_risk_agent/config.py` (`artifact_dir`), `tests/conftest.py` (moved from `tests/data/`).
+
+### Tests and commands
+- `uv run ruff check . && uv run pytest` -> 32 passed, 1 deselected (live)
+- `uv run python -m graph_risk_agent.models.xgb --seeds 0-4`
+- `uv run python -m graph_risk_agent.decision.calibrate`
+- `uv run python -m graph_risk_agent.decision.batch_score`
+- `uv run python -m dev_test.phase_1_3`

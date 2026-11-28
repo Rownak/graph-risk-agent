@@ -14,6 +14,19 @@ from omegaconf import DictConfig
 CONFIG_DIR = Path(__file__).resolve().parents[2] / "configs"
 
 
+def artifact_dir(cfg: DictConfig, *parts: str) -> Path:
+    """Return the dataset-namespaced artifacts directory (or a path inside it).
+
+    Args:
+        cfg: The composed root config.
+        *parts: Extra path components, e.g. ``"models", "xgb_seed0.json"``.
+
+    Returns:
+        ``<split.dir>/<dataset>/<parts...>``, relative to the working directory.
+    """
+    return Path(cfg.split.dir) / cfg.data.name / Path(*parts)
+
+
 def compose_config(overrides: list[str] | None = None) -> DictConfig:
     """Compose the root config with optional Hydra-style overrides.
 

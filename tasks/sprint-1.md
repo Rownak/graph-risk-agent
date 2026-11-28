@@ -82,40 +82,40 @@ Every phase ends with pytest tests in `tests/`, a `dev_test/phase_1_N.py` script
 - [x] All tests pass, including phase 1.1's. `dev_test/phase_1_2.py` prints the split sizes and fraud rates per seed
 
 ## Phase 1.3: XGBoost score, calibration and scores table
-#### - [ ] Task 1.3.1: XGBoost on 5 seeds
+#### - [x] Task 1.3.1: XGBoost on 5 seeds
 **Description:** Train feature-only XGBoost per seed, using early stopping on validation only, and report the E1 tabular metrics. This is the first E1 row.
 **Acceptance criteria:**
-- [ ] `results/<dataset>/e1_xgb.json` holds AUC-PR, ROC-AUC and recall at 90% precision on test, as mean ± std over seeds 0–4
-- [ ] A test confirms the training code never receives test indices before final evaluation (only val is passed to early stopping)
-- [ ] The seed-0 model is saved to `artifacts/<dataset>/models/xgb_seed0.json`
+- [x] `results/<dataset>/e1_xgb.json` holds AUC-PR, ROC-AUC and recall at 90% precision on test, as mean ± std over seeds 0–4
+- [x] A test confirms the training code never receives test indices before final evaluation (only val is passed to early stopping)
+- [x] The seed-0 model is saved to `artifacts/<dataset>/models/xgb_seed0.json`
 **Verification:** `uv run python -m graph_risk_agent.models.xgb --seeds 0-4 && uv run pytest tests/models/test_xgb.py`
 **Dependencies:** 1.2.1, 1.2.3
 **Files likely touched:** `src/graph_risk_agent/models/xgb.py`, `configs/model/xgb.yaml`, `tests/models/test_xgb.py`
 **Size:** M
 
-#### - [ ] Task 1.3.2: Isotonic calibration on validation
+#### - [x] Task 1.3.2: Isotonic calibration on validation
 **Description:** Fit isotonic regression on validation scores per seed. Report ECE and Brier before and after on test. Sprint 3's E4 reuses this code.
 **Acceptance criteria:**
-- [ ] The calibrator is fit on val only, and the seed-0 calibrator is saved to `artifacts/<dataset>/models/xgb_seed0_iso.pkl`
-- [ ] `results/<dataset>/calib_xgb.json` holds ECE (15 bins) and Brier, before and after, as mean ± std over 5 seeds
+- [x] The calibrator is fit on val only, and the seed-0 calibrator is saved to `artifacts/<dataset>/models/xgb_seed0_iso.pkl`
+- [x] `results/<dataset>/calib_xgb.json` holds ECE (15 bins) and Brier, before and after, as mean ± std over 5 seeds
 **Verification:** `uv run pytest tests/decision/test_calibrate.py`
 **Dependencies:** 1.3.1
 **Files likely touched:** `src/graph_risk_agent/decision/calibrate.py`, `tests/decision/test_calibrate.py`
 **Size:** S
 
-#### - [ ] Task 1.3.3: Batch scores table
+#### - [x] Task 1.3.3: Batch scores table
 **Description:** Score every node with the seed-0 model and calibrator, and write the scores table that the tools, and later DynamoDB, read.
 **Acceptance criteria:**
-- [ ] `artifacts/<dataset>/scores.csv` has columns `user_id, score_raw, score_cal, band, split, model_id`, one row per labeled node (Amazon: 8,639), where `band` ∈ {clear, review, block} from the provisional thresholds in `configs/decision/default.yaml`
-- [ ] The band counts are logged, and a test checks the schema and the row count
+- [x] `artifacts/<dataset>/scores.csv` has columns `user_id, score_raw, score_cal, band, split, model_id`, one row per labeled node (Amazon: 8,639), where `band` ∈ {clear, review, block} from the provisional thresholds in `configs/decision/default.yaml`
+- [x] The band counts are logged, and a test checks the schema and the row count
 **Verification:** `uv run python -m graph_risk_agent.decision.batch_score && uv run pytest tests/decision/test_batch_score.py`
 **Dependencies:** 1.3.2
 **Files likely touched:** `src/graph_risk_agent/decision/batch_score.py`, `configs/decision/default.yaml`, `tests/decision/test_batch_score.py`
 **Size:** S
 
-#### - [ ] Checkpoint 1.3
-- [ ] All tests pass. `results/<dataset>/e1_xgb.json` and `results/<dataset>/calib_xgb.json` exist with 5 seeds
-- [ ] Sanity check: XGBoost AUC-PR is in a plausible range for this dataset. If it looks too good, check for leakage before moving on
+#### - [x] Checkpoint 1.3
+- [x] All tests pass. `results/<dataset>/e1_xgb.json` and `results/<dataset>/calib_xgb.json` exist with 5 seeds
+- [x] Sanity check: XGBoost AUC-PR is in a plausible range for this dataset. If it looks too good, check for leakage before moving on
 
 ## Phase 1.4: 1-tool agent, gate and CLI
 #### - [ ] Task 1.4.1: Agent output schema
