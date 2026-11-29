@@ -58,7 +58,7 @@ Created: `src/graph_risk_agent/data/{splits,label_view}.py`, `src/graph_risk_age
 ### Tests and commands
 - `uv run ruff check . && uv run pytest` -> 20 passed, 1 deselected (live); includes phase 1.1's tests
 - `uv run python -m dev_test.phase_1_2` -> prints sizes and fraud rates above
-- `make lint test`: not run. `make` is not on this shell's PATH.
+- `make lint test`: passes (run later, once `make` was installed; see Phase 1.5)
 
 ## Phase 1.3: XGBoost score, calibration and scores table
 
@@ -130,3 +130,30 @@ Created: `src/graph_risk_agent/agent/{schema,tools,prompts,loop}.py`, `src/graph
 ### Tests and commands
 - `uv run ruff check . && uv run pytest` -> 62 passed, 1 deselected (live)
 - `uv run score-case <review_user_id>` (live), `uv run python -m dev_test.phase_1_4`
+
+## Phase 1.5: End-to-end wiring
+
+### Implemented
+- **1.5.1 `make train`:** the Makefile target runs XGBoost (seeds 0-4, creates the splits on first use), calibration and batch scoring for `DATASET` (default `amazon`).
+- **1.5.2 20-case run:** `dev_test/phase_1_5.py --n 20` samples 20 review-band users from the **val** split (`default_rng(0)`, so test cases stay unused for E5) and runs them live through Nova Micro and the gate.
+
+### Verification
+- First verified by running the three recipe commands directly (twice, from a deleted `artifacts/`), because `make` was not yet on PATH. After `make` was installed, `rm -rf artifacts && make train` was run and exited 0 with the same metrics and band counts; `make lint test` also passes.
+- Both runs regenerated the splits, models, `scores.csv` (8,639 rows; clear 7,857 / review 128 / block 654) and both results files. The per-seed metrics and summaries in `results/amazon/e1_xgb.json` and `calib_xgb.json` are identical between the two runs (compared programmatically) and identical to the Phase 1.3 values. Only `git_hash`, `timestamp` and the stored config differ (the config gained the agent group, `max_turns` and `dataset_context`).
+
+### 20-case live run (operational check, not a reported result)
+| | |
+|---|---|
+| Valid outputs | 20 / 20 (`error` null) |
+| Routes | auto 0, human 20 |
+| Decisions | dismiss 17, suspend 3 |
+| Self-reported confidence | 0.6 (x12), 0.7 (x7), 0.8 (x1) |
+| p50 latency per case | 1.87 s |
+| Tokens in / out | 30,008 / 6,947 |
+| Approx cost | $0.002 for 20 cases (Nova Micro list price $0.035 / $0.14 per 1M tokens, from memory; verify) |
+
+**Finding:** with tau = 0.9, no case was auto-resolved. Nova Micro's confidence barely varies (0.6-0.8), so it carries little information for the gate. E5 (sprint 3) measures this; it is a risk for H6 and relevant to the choice of agent model or confidence method. I did not tune the prompt or tau to change it. The agent's decisions were not compared with the val labels in this run.
+
+### Tests and commands
+- `uv run ruff check . && uv run pytest` -> 62 passed, 1 deselected (live)
+- `uv run python -m dev_test.phase_1_5 --n 20` (live Bedrock)

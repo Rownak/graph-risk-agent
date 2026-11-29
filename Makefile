@@ -2,8 +2,12 @@ DATASET ?= amazon
 
 .PHONY: train test lint
 
+# Full sprint-1 pipeline: load -> splits -> XGBoost (seeds 0-4) -> calibration -> scores table.
+# Splits are created on first use by the XGBoost step.
 train:
-	@echo "train: stub, wired in task 1.5.1"
+	uv run python -m graph_risk_agent.models.xgb --seeds 0-4 dataset=$(DATASET)
+	uv run python -m graph_risk_agent.decision.calibrate dataset=$(DATASET)
+	uv run python -m graph_risk_agent.decision.batch_score dataset=$(DATASET)
 
 test:
 	uv run pytest

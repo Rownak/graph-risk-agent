@@ -163,28 +163,28 @@ Every phase ends with pytest tests in `tests/`, a `dev_test/phase_1_N.py` script
 - [x] All tests pass. One live `score-case` run on a review-band user returns valid JSON (output in the execution log)
 
 ## Phase 1.5: End-to-end wiring
-#### - [ ] Task 1.5.1: `make train` pipeline target
+#### - [x] Task 1.5.1: `make train` pipeline target
 **Description:** Wire the load, splits, XGBoost (5 seeds), calibration and batch-scoring steps into `make train`, so the sprint-1 end-to-end command works from a clean `artifacts/`.
 **Acceptance criteria:**
-- [ ] `rm -rf artifacts && make train` regenerates the splits, models, `scores.csv` and both results files
-- [ ] A rerun reproduces the same metrics (fixed seeds)
+- [x] `rm -rf artifacts && make train` regenerates the splits, models, `scores.csv` and both results files
+- [x] A rerun reproduces the same metrics (fixed seeds)
 **Verification:** `make train` run twice, then diff the two `results/<dataset>/e1_xgb.json` metric blocks
 **Dependencies:** 1.3.3
 **Files likely touched:** `Makefile`, `dev_test/phase_1_5.py`
 **Size:** XS
 
-#### - [ ] Task 1.5.2: 20-case local run
+#### - [x] Task 1.5.2: 20-case local run
 **Description:** Run `score-case` live on 20 review-band users, chosen with a fixed sample seed from the val split so test cases stay unused for E5. Record the share of valid JSON and the auto/human split. This is the day-4 "valid JSON for 20 cases" gate, brought forward. It's an operational check, not a reported result.
 **Acceptance criteria:**
-- [ ] 20 of 20 outputs validate against the schema, or every failure is routed to `human` with `error` set
-- [ ] The counts, p50 latency and approximate cost are written to the execution log
+- [x] 20 of 20 outputs validate against the schema, or every failure is routed to `human` with `error` set
+- [x] The counts, p50 latency and approximate cost are written to the execution log
 **Verification:** `uv run python -m dev_test.phase_1_5 --n 20`
 **Dependencies:** 1.4.4, 1.5.1
 **Files likely touched:** `dev_test/phase_1_5.py`, `dev_docs/execution_logs/sprint-1.md`
 **Size:** S
 
-#### - [ ] Checkpoint 1.5
-- [ ] All tests pass. The end-to-end check above passes from a clean `artifacts/`
+#### - [x] Checkpoint 1.5
+- [x] All tests pass. The end-to-end check above passes from a clean `artifacts/`
 
 ## Sprint 1 gate
 - [ ] `make train && uv run score-case <band_user_id>` returns schema-valid JSON with the correct `route`, and an out-of-band ID returns `route = rule`
