@@ -118,49 +118,49 @@ Every phase ends with pytest tests in `tests/`, a `dev_test/phase_1_N.py` script
 - [x] Sanity check: XGBoost AUC-PR is in a plausible range for this dataset. If it looks too good, check for leakage before moving on
 
 ## Phase 1.4: 1-tool agent, gate and CLI
-#### - [ ] Task 1.4.1: Agent output schema
+#### - [x] Task 1.4.1: Agent output schema
 **Description:** Define the decision schema shared by the CLI, E5 and the endpoint. It is provisional until `SPEC-agent` is approved.
 **Acceptance criteria:**
-- [ ] The pydantic model has `user_id`, `decision` ∈ {suspend, dismiss}, `clause` (nullable in sprint 1), `evidence` (list of `{claim, tool, tool_output_ref}`), `confidence` ∈ [0, 1], `route` ∈ {auto, human, rule}, `model_id` and `error` (nullable)
-- [ ] Tests reject an out-of-range confidence, an unknown decision, and evidence without a tool reference
+- [x] The pydantic model has `user_id`, `decision` ∈ {suspend, dismiss}, `clause` (nullable in sprint 1), `evidence` (list of `{claim, tool, tool_output_ref}`), `confidence` ∈ [0, 1], `route` ∈ {auto, human, rule}, `model_id` and `error` (nullable)
+- [x] Tests reject an out-of-range confidence, an unknown decision, and evidence without a tool reference
 **Verification:** `uv run pytest tests/agent/test_schema.py`
 **Dependencies:** 1.1.1
 **Files likely touched:** `src/graph_risk_agent/agent/schema.py`, `tests/agent/test_schema.py`
 **Size:** S
 
-#### - [ ] Task 1.4.2: `risk_score` tool
+#### - [x] Task 1.4.2: `risk_score` tool
 **Description:** A pure function that looks up a user's calibrated score, band and model ID in the scores table, and returns a JSON-serializable dict with a stable `tool_output_ref`.
 **Acceptance criteria:**
-- [ ] It returns `{user_id, score_cal, band, model_id, ref}` for a known ID, and a structured error for an unknown one
-- [ ] It exposes its Bedrock tool spec (name, description, input schema)
+- [x] It returns `{user_id, score_cal, band, model_id, ref}` for a known ID, and a structured error for an unknown one
+- [x] It exposes its Bedrock tool spec (name, description, input schema)
 **Verification:** `uv run pytest tests/agent/test_tools.py`
 **Dependencies:** 1.3.3
 **Files likely touched:** `src/graph_risk_agent/agent/tools.py`, `tests/agent/test_tools.py`
 **Size:** XS
 
-#### - [ ] Task 1.4.3: Agent loop with one tool
+#### - [x] Task 1.4.3: Agent loop with one tool
 **Description:** Converse tool-use loop: send the case, run the tool calls, and parse the final answer into the schema. On an invalid answer, retry once. If it is still invalid, return `route = human` with `error` set.
 **Acceptance criteria:**
-- [ ] With a stubbed Bedrock client, it returns a schema-valid decision. It handles a tool call, then a final answer
-- [ ] With a stub that returns invalid JSON twice, it returns `route = human` with `error` set, never `auto`
-- [ ] Every `evidence[].tool_output_ref` matches a ref the tool actually returned in that run
+- [x] With a stubbed Bedrock client, it returns a schema-valid decision. It handles a tool call, then a final answer
+- [x] With a stub that returns invalid JSON twice, it returns `route = human` with `error` set, never `auto`
+- [x] Every `evidence[].tool_output_ref` matches a ref the tool actually returned in that run
 **Verification:** `uv run pytest tests/agent/test_loop.py`
 **Dependencies:** 1.1.3, 1.4.1, 1.4.2
 **Files likely touched:** `src/graph_risk_agent/agent/loop.py`, `src/graph_risk_agent/agent/prompts.py`, `tests/agent/test_loop.py`
 **Size:** M
 
-#### - [ ] Task 1.4.4: Confidence gate and `score-case` CLI
+#### - [x] Task 1.4.4: Confidence gate and `score-case` CLI
 **Description:** The CLI entry point. For a review-band user, it runs the agent and applies the gate (`auto` if `confidence ≥ τ`, otherwise `human`). For an out-of-band user, it returns the band's rule action with `route = rule` and no LLM call. It prints JSON.
 **Acceptance criteria:**
-- [ ] `uv run score-case <id>` prints one JSON object that validates against the schema. The exit code is nonzero for an unknown ID
-- [ ] Gate tests: confidence just below τ gives `human`, at τ gives `auto`, and an out-of-band user never calls the agent stub
+- [x] `uv run score-case <id>` prints one JSON object that validates against the schema. The exit code is nonzero for an unknown ID
+- [x] Gate tests: confidence just below τ gives `human`, at τ gives `auto`, and an out-of-band user never calls the agent stub
 **Verification:** `uv run pytest tests/decision/test_gate.py tests/test_cli.py`
 **Dependencies:** 1.4.3
 **Files likely touched:** `src/graph_risk_agent/decision/gate.py`, `src/graph_risk_agent/cli.py`, `pyproject.toml` (script entry), `tests/decision/test_gate.py`, `tests/test_cli.py`
 **Size:** S
 
-#### - [ ] Checkpoint 1.4
-- [ ] All tests pass. One live `score-case` run on a review-band user returns valid JSON (output in the execution log)
+#### - [x] Checkpoint 1.4
+- [x] All tests pass. One live `score-case` run on a review-band user returns valid JSON (output in the execution log)
 
 ## Phase 1.5: End-to-end wiring
 #### - [ ] Task 1.5.1: `make train` pipeline target

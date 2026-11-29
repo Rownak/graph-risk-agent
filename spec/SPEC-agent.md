@@ -10,14 +10,14 @@ No hypothesis in sprint 1. The check is operational (H6 groundwork): 20 review-b
 ## Interfaces
 - **Output schema** (pydantic, shared by the CLI, E5 and the endpoint):
   - `user_id: int`
-  - `decision: "suspend" | "dismiss"`
+  - `decision: "suspend" | "dismiss"`, or null only when `error` is set (approved: there is no decision to report when the output is invalid)
   - `clause: str | None` (always null in sprint 1)
   - `evidence: list[{claim: str, tool: str, tool_output_ref: str}]`
   - `confidence: float` in [0, 1]
   - `route: "auto" | "human" | "rule"`
   - `model_id: str`
   - `error: str | None`
-  - An unknown decision, an out-of-range confidence, or evidence without a `tool_output_ref` is rejected.
+  - An unknown decision, an out-of-range confidence, evidence without a `tool_output_ref`, a null decision without `error`, or `route = auto` with `error` set is rejected. A valid LLM answer must also cite at least one evidence item.
 - **Tool `risk_score(user_id) -> dict`** is a pure function over the scores table: `{user_id, score_cal, band, model_id, ref}`, or `{error: "unknown_user"}`. `ref` is stable, `risk_score:<dataset>:<user_id>:<model_id>`. It exposes a Bedrock tool spec (name, description, input schema).
 - **Bedrock client:** `converse(messages, tools, system) -> response` over `boto3` `bedrock-runtime` Converse. The model is **Amazon Nova Micro**. The model ID (default `us.amazon.nova-micro-v1:0`), region and (optional) AWS profile name come from `configs/agent/default.yaml`. Nova Micro supports tool use through Converse and is text-only, which is enough for this task. Inference settings (`temperature: 0`, `max_tokens`) are in the same config. Credentials come from the environment or the AWS profile, never from the repo.
 - **Agent loop:** `run_agent(user_id, client, tools) -> AgentOutput`.

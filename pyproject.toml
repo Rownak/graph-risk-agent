@@ -14,6 +14,9 @@ dependencies = [
     "hydra-core",
 ]
 
+[project.scripts]
+score-case = "graph_risk_agent.cli:entry"
+
 [dependency-groups]
 dev = ["ruff", "pytest"]
 

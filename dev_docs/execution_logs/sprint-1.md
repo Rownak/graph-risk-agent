@@ -101,3 +101,32 @@ Created: `src/graph_risk_agent/models/{__init__,xgb}.py`, `src/graph_risk_agent/
 - `uv run python -m graph_risk_agent.decision.calibrate`
 - `uv run python -m graph_risk_agent.decision.batch_score`
 - `uv run python -m dev_test.phase_1_3`
+
+## Phase 1.4: 1-tool agent, gate and CLI
+
+### Implemented
+- **1.4.1 Schema** (`agent/schema.py`): `AgentOutput` (+ `Evidence`) and `LLMAnswer` (what the model must return). Rejects out-of-range confidence, unknown decision and evidence without a tool ref.
+- **1.4.2 Tool** (`agent/tools.py`): `risk_score(user_id, table, dataset)` returns `{user_id, score_cal, band, model_id, ref}` with `ref = risk_score:<dataset>:<user_id>:<model_id>`, or `{"error": "unknown_user"}`; `RISK_SCORE_SPEC` is the Bedrock tool spec; `load_scores` reads the scores table.
+- **1.4.3 Loop** (`agent/loop.py`, `agent/prompts.py`): Converse tool-use loop (max 6 turns). The final answer must parse as JSON, validate against `LLMAnswer`, and cite only refs the tool returned in the same run. One retry on an invalid answer, then `route = human` with `error`. A Bedrock exception also gives `human` with `error`.
+- **1.4.4 Gate and CLI** (`decision/gate.py`, `cli.py`): `gate` returns `auto` only for an error-free output with `confidence >= tau`. Review-band users go through the agent and the gate. Clear and block users get `dismiss` / `suspend` with `route = rule` and no LLM call. `uv run score-case <id> [overrides]` prints one JSON object; exit code 2 for an unknown or unlabeled ID.
+
+### Decisions and spec changes (approved where noted)
+- **`decision` is nullable only when `error` is set** (approved by you). A validator also rejects `route = auto` when `error` is set. `SPEC-agent` updated.
+- A valid LLM answer must cite at least one evidence item (stricter than the spec's "refs must match"; an auto-resolved case with no evidence should not exist). `SPEC-agent` updated.
+- `run_agent` returns `route = human` as a placeholder. The gate sets the final route.
+- Rule outputs use `confidence` = the calibrated probability that the rule action is right (`1 - score` for clear, `score` for block), and `model_id = rule:xgb_seed0`.
+- The agent config gained `max_turns` and per-dataset `dataset_context` prompt text (no dataset wording in code).
+- `clause` is always null (no policy document until sprint 3).
+
+### Live checkpoint run (Nova Micro, us-east-1)
+- `score-case 4125` (review band, calibrated score 0.4118, val split): valid JSON, `decision = dismiss`, `confidence = 0.7`, evidence ref `risk_score:amazon:4125:xgb_seed0`, `route = human` (0.7 < tau 0.9).
+- `score-case 3305` (clear band): `route = rule`, `dismiss`, no LLM call.
+- `score-case 10` (unlabeled node): message on stderr, exit code 2.
+Only one live review case was run here. The 20-case run and its valid-JSON rate are task 1.5.2.
+
+### Files
+Created: `src/graph_risk_agent/agent/{schema,tools,prompts,loop}.py`, `src/graph_risk_agent/decision/gate.py`, `src/graph_risk_agent/cli.py`, `tests/agent/{test_schema,test_tools,test_loop}.py`, `tests/decision/test_gate.py`, `tests/test_cli.py`, `dev_test/phase_1_4.py`. Modified: `configs/agent/default.yaml`, `pyproject.toml` (script entry), `spec/SPEC-agent.md`.
+
+### Tests and commands
+- `uv run ruff check . && uv run pytest` -> 62 passed, 1 deselected (live)
+- `uv run score-case <review_user_id>` (live), `uv run python -m dev_test.phase_1_4`

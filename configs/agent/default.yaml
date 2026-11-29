@@ -6,3 +6,8 @@ profile: null          # optional AWS profile name
 temperature: 0.0
 max_tokens: 1024
 tau: 0.9               # provisional confidence threshold (SPEC-decision)
+max_turns: 6           # Converse round trips per case (tool calls + retry)
+# Dataset-specific wording for the prompt; relation meanings are not hard-coded in code.
+dataset_context:
+  amazon: "Amazon musical-instrument reviewers; fraud means a user flagged by helpful-vote ratio."
+  yelpchi: "Yelp hotel and restaurant reviews; fraud means a review that Yelp's filter marked as spam."
