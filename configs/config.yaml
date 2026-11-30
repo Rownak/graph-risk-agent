@@ -1,0 +1,9 @@
+# Root Hydra config. Select a dataset with `dataset=yelpchi`
+# (compose_config maps it to the `data` group override).
+defaults:
+  - _self_
+  - data: amazon
+  - split: default
+  - model: xgb
+  - decision: default
+  - agent: default

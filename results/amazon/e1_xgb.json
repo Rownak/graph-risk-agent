@@ -1,0 +1,135 @@
+{
+  "exp": "e1_xgb",
+  "dataset": "amazon",
+  "git_hash": "c075eb316fa0a1e29070d98e64268965ddf2cf12",
+  "timestamp": "2026-11-30T17:51:23.808058+00:00",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "allow_partial": false,
+  "per_seed": {
+    "0": {
+      "auc_pr": 0.9246240680950191,
+      "roc_auc": 0.9787899877816799,
+      "recall_at_p90": 0.8328267477203647
+    },
+    "1": {
+      "auc_pr": 0.9295253760781469,
+      "roc_auc": 0.9862492867786501,
+      "recall_at_p90": 0.8449848024316109
+    },
+    "2": {
+      "auc_pr": 0.921259609418135,
+      "roc_auc": 0.9828627611459365,
+      "recall_at_p90": 0.8085106382978723
+    },
+    "3": {
+      "auc_pr": 0.9233292639770421,
+      "roc_auc": 0.9809517653382686,
+      "recall_at_p90": 0.851063829787234
+    },
+    "4": {
+      "auc_pr": 0.9153153300478252,
+      "roc_auc": 0.9800161938912287,
+      "recall_at_p90": 0.8206686930091185
+    }
+  },
+  "summary": {
+    "auc_pr": {
+      "mean": 0.9228107295232336,
+      "std": 0.005177609003910839
+    },
+    "recall_at_p90": {
+      "mean": 0.8316109422492401,
+      "std": 0.01740768518331473
+    },
+    "roc_auc": {
+      "mean": 0.9817739989871527,
+      "std": 0.0029104928130011727
+    }
+  },
+  "config": {
+    "data": {
+      "name": "amazon",
+      "format": "mat",
+      "path": "data/raw/Amazon/Amazon.mat",
+      "mat_keys": {
+        "features": "features",
+        "label": "label",
+        "relations": {
+          "upu": "net_upu",
+          "usu": "net_usu",
+          "uvu": "net_uvu"
+        }
+      },
+      "unlabeled": {
+        "first_n": 3305
+      },
+      "expected": {
+        "num_nodes": 11944,
+        "num_features": 25,
+        "num_labeled": 8639,
+        "fraud_rate": 0.095,
+        "fraud_rate_tol": 0.001,
+        "edges": {
+          "upu": 351216,
+          "usu": 7132958,
+          "uvu": 2073474
+        }
+      }
+    },
+    "split": {
+      "ratios": {
+        "train": 0.4,
+        "val": 0.2,
+        "test": 0.4
+      },
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "dir": "artifacts"
+    },
+    "model": {
+      "name": "xgb",
+      "params": {
+        "n_estimators": 500,
+        "learning_rate": 0.05,
+        "max_depth": 6,
+        "subsample": 0.8,
+        "colsample_bytree": 0.8,
+        "eval_metric": "aucpr",
+        "early_stopping_rounds": 30,
+        "tree_method": "hist",
+        "n_jobs": 4
+      },
+      "precision_target": 0.9
+    },
+    "decision": {
+      "review_low": 0.3,
+      "block_low": 0.8,
+      "n_bins": 15,
+      "serving_seed": 0
+    },
+    "agent": {
+      "model_id": "us.amazon.nova-micro-v1:0",
+      "region": "us-east-1",
+      "profile": null,
+      "temperature": 0.0,
+      "max_tokens": 1024,
+      "tau": 0.9,
+      "max_turns": 6,
+      "dataset_context": {
+        "amazon": "Amazon musical-instrument reviewers; fraud means a user flagged by helpful-vote ratio.",
+        "yelpchi": "Yelp hotel and restaurant reviews; fraud means a review that Yelp's filter marked as spam."
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-# Confirmed intent: graph-risk-agent MVP
+# Confirmed intent: user-graph-fraud-review-agent MVP
 
 Source: `docs/project_description.md`, plus the open decisions settled in the interview.
 

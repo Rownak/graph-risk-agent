@@ -1,0 +1,7 @@
+# Provisional placeholders (SPEC-decision). Sprint 3 replaces them with E4's
+# cost-optimized band and E5's validation-chosen tau. tau itself lives in
+# configs/agent/default.yaml so there is a single source for it.
+review_low: 0.3     # score_cal < review_low -> clear
+block_low: 0.8      # score_cal >= block_low -> block; in between -> review
+n_bins: 15          # ECE bins
+serving_seed: 0     # seed whose model and calibrator serve score-case
