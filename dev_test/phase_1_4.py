@@ -2,7 +2,7 @@
 
 import csv
 
-from graph_risk_agent.cli import main
+from user_graph_fraud_review_agent.cli import main
 
 rows = list(csv.DictReader(open("artifacts/amazon/scores.csv")))
 review = next(r["user_id"] for r in rows if r["band"] == "review" and r["split"] == "val")

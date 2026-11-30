@@ -1,13 +1,13 @@
-# Implementation Plan: graph-risk-agent MVP
-Status: draft, awaiting review
-Source specs: `spec/capability-map.md` (proposed, not yet approved), `docs/intent/graph-risk-agent-mvp.md`, `docs/project_description.md`
-Module specs `spec/SPEC-{data,models,decision,agent,deploy}.md` are not written yet. See Open questions.
+# Implementation Plan: user-graph-fraud-review-agent MVP
+Status: sprint 1 complete; sprints 2-5 planned
+Source specs: `spec/capability-map.md` (approved), `docs/intent/user-graph-fraud-review-agent-mvp.md`, `docs/project_description.md`
+Module specs: `SPEC-data`, `SPEC-decision` and `SPEC-agent` are approved. `SPEC-models` and `SPEC-deploy` are not written yet (see Open questions).
 
 ## Overview
 We are building a fraud-review pipeline in five vertical sprints. A GNN or XGBoost model scores every user. Scores are calibrated, review-band cases go to an LLM agent, and a confidence gate decides between auto-resolving a case and routing it to a human. Sprint 1 runs that whole path locally with the thinnest parts: XGBoost, isotonic calibration, a 1-tool agent and a fixed τ. Sprint 2 swaps in the best GNN and produces E1–E3. Sprint 3 adds the 4-tool agent, cost-based thresholds, E4 and E5. Sprint 4 puts the same workflow behind an AWS endpoint. Sprint 5 is the write-up and demo. Each sprint keeps `score-case` working.
 
 ## Architecture decisions
-- **Package layout:** `src/graph_risk_agent/{data,models,decision,agent,deploy}`, mirroring the capability map, so each module spec maps to one subpackage.
+- **Package layout:** `src/user_graph_fraud_review_agent/{data,models,decision,agent,deploy}`, mirroring the capability map, so each module spec maps to one subpackage.
 - **Configs in YAML, composed with Hydra** (`configs/{data,model,decision,agent}/*.yaml` plus `configs/config.yaml` with the defaults list). Hydra gives config groups and `--multirun` sweeps over model settings and hyperparameters (E1, E2). Code reads a composed config via the Hydra compose API, so tests and the `score-case` CLI don't need a Hydra-decorated entry point. This replaces the earlier TOML decision.
 - **Dataset-agnostic by config.** The dataset is selected by name (`dataset=amazon`, `dataset=yelpchi`), and `configs/data/<name>.yaml` holds the file path, the `.mat` keys, the unlabeled rule and the expected stats. Models, splits and metrics take a neutral `Graph` and never hard-code relation names or feature counts. Sprint 1 runs the pipeline on Amazon only. YelpChi gets a config and a loader stats test.
 - **Outputs are namespaced by dataset:** `artifacts/<dataset>/…` and `results/<dataset>/<exp>.json`.
@@ -22,7 +22,7 @@ We are building a fraud-review pipeline in five vertical sprints. A GNN or XGBoo
 ## Sprints
 | Sprint | Days | Outcome (a user can…) | Status | End-to-end command | File |
 |---|---|---|---|---|---|
-| 1 (MVP) | 1 | run `score-case <user_id>` locally and get a JSON decision: XGBoost score, calibrated, a 1-tool agent, confidence gate | not started | `make train && uv run score-case <band_user_id>` → schema-valid JSON with `route` = `auto` or `human` | sprint-1.md |
+| 1 (MVP) | 1 | run `score-case <user_id>` locally and get a JSON decision: XGBoost score, calibrated, a 1-tool agent, confidence gate | done | `make train && uv run score-case <band_user_id>` → schema-valid JSON with `route` = `auto` or `human` | sprint-1.md |
 | 2 | 2–3 | get the same decision from the best GNN, with E1–E3 results in `results/` | not started | `make eval EXP=e1,e2,e3 && uv run score-case <id> --model best` | sprint-2.md |
 | 3 | 4 | get decisions from the full 4-tool agent with cost-based thresholds, with E4–E5 results | not started | `make eval EXP=e4,e5 && uv run score-case <id>` → JSON with clause and cited evidence | sprint-3.md |
 | 4 | 5 | call the same workflow through the deployed AWS endpoint | not started | `make deploy && make smoke-test` (POST user ID → same JSON as local) | sprint-4.md |

@@ -1,9 +1,9 @@
-import graph_risk_agent
-from graph_risk_agent.config import compose_config
+import user_graph_fraud_review_agent
+from user_graph_fraud_review_agent.config import compose_config
 
 
 def test_import():
-    assert graph_risk_agent.__version__
+    assert user_graph_fraud_review_agent.__version__
 
 
 def test_compose_default_and_override():

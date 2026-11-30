@@ -8,11 +8,11 @@ from omegaconf import DictConfig, OmegaConf
 from sklearn.metrics import average_precision_score, precision_recall_curve, roc_auc_score
 from xgboost import XGBClassifier
 
-from graph_risk_agent.config import artifact_dir, compose_config
-from graph_risk_agent.data.graph import Graph
-from graph_risk_agent.data.load import load_graph
-from graph_risk_agent.data.splits import get_splits
-from graph_risk_agent.results import write_result
+from user_graph_fraud_review_agent.config import artifact_dir, compose_config
+from user_graph_fraud_review_agent.data.graph import Graph
+from user_graph_fraud_review_agent.data.load import load_graph
+from user_graph_fraud_review_agent.data.splits import get_splits
+from user_graph_fraud_review_agent.results import write_result
 
 logger = logging.getLogger(__name__)
 
@@ -112,7 +112,7 @@ def run(cfg: DictConfig, graph: Graph, seeds: list[int]) -> dict[int, dict[str, 
 
 
 def main(argv: list[str] | None = None) -> None:
-    """CLI: ``python -m graph_risk_agent.models.xgb [--seeds 0-4] [hydra overrides]``."""
+    """CLI: ``python -m <package>.models.xgb [--seeds 0-4] [hydra overrides]``."""
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     argv = list(sys.argv[1:] if argv is None else argv)
     seeds_arg = None

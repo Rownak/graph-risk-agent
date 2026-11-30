@@ -10,13 +10,13 @@ from pathlib import Path
 import numpy as np
 from omegaconf import DictConfig
 
-from graph_risk_agent.config import artifact_dir, compose_config
-from graph_risk_agent.data.graph import Graph
-from graph_risk_agent.data.load import load_graph
-from graph_risk_agent.data.splits import Split, get_splits
-from graph_risk_agent.decision.bands import assign_band
-from graph_risk_agent.decision.calibrate import load_xgb
-from graph_risk_agent.models.xgb import predict_raw
+from user_graph_fraud_review_agent.config import artifact_dir, compose_config
+from user_graph_fraud_review_agent.data.graph import Graph
+from user_graph_fraud_review_agent.data.load import load_graph
+from user_graph_fraud_review_agent.data.splits import Split, get_splits
+from user_graph_fraud_review_agent.decision.bands import assign_band
+from user_graph_fraud_review_agent.decision.calibrate import load_xgb
+from user_graph_fraud_review_agent.models.xgb import predict_raw
 
 logger = logging.getLogger(__name__)
 
@@ -72,7 +72,7 @@ def write_scores(rows: list[dict], path: Path) -> None:
 
 
 def main(argv: list[str] | None = None) -> None:
-    """CLI: ``python -m graph_risk_agent.decision.batch_score [hydra overrides]``."""
+    """CLI: ``python -m user_graph_fraud_review_agent.decision.batch_score [hydra overrides]``."""
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     cfg = compose_config(list(sys.argv[1:] if argv is None else argv))
     seed = cfg.decision.serving_seed

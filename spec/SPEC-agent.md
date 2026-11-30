@@ -37,7 +37,7 @@ No hypothesis in sprint 1. The check is operational (H6 groundwork): 20 review-b
 - Lint: `uv run ruff check .`
 
 ## Project structure
-`src/graph_risk_agent/agent/{schema,tools,bedrock,loop,prompts}.py`, `src/graph_risk_agent/cli.py`, `configs/agent/default.yaml`, `tests/agent/`.
+`src/user_graph_fraud_review_agent/agent/{schema,tools,bedrock,loop,prompts}.py`, `src/user_graph_fraud_review_agent/cli.py`, `configs/agent/default.yaml`, `tests/agent/`.
 
 ## Code style
 Pydantic models for every boundary. Google-style docstrings. The prompt text lives in `prompts.py` as constants, with no f-string logic that builds tool output.

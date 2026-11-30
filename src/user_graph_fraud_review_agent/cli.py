@@ -3,11 +3,11 @@
 import sys
 from typing import Any
 
-from graph_risk_agent.agent.bedrock import make_client
-from graph_risk_agent.agent.loop import run_agent
-from graph_risk_agent.agent.tools import load_scores, risk_score
-from graph_risk_agent.config import artifact_dir, compose_config
-from graph_risk_agent.decision.gate import apply_gate, rule_output
+from user_graph_fraud_review_agent.agent.bedrock import make_client
+from user_graph_fraud_review_agent.agent.loop import run_agent
+from user_graph_fraud_review_agent.agent.tools import load_scores, risk_score
+from user_graph_fraud_review_agent.config import artifact_dir, compose_config
+from user_graph_fraud_review_agent.decision.gate import apply_gate, rule_output
 
 
 def main(argv: list[str] | None = None, client: Any = None) -> int:

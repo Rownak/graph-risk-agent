@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 from omegaconf import DictConfig
 
-from graph_risk_agent.data.graph import Graph
+from user_graph_fraud_review_agent.data.graph import Graph
 
 
 @dataclass(frozen=True)

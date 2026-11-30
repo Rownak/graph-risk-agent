@@ -1,7 +1,7 @@
-# Capability map: graph-risk-agent MVP
+# Capability map: user-graph-fraud-review-agent MVP
 
 Status: approved
-Sources: `docs/project_description.md`, `docs/intent/graph-risk-agent-mvp.md`
+Sources: `docs/project_description.md`, `docs/intent/user-graph-fraud-review-agent-mvp.md`
 
 Build order: `data → models → decision → agent → deploy`
 

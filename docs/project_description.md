@@ -1,8 +1,8 @@
-# graph-risk-agent — MVP Project Description
+# user-graph-fraud-review-agent — MVP Project Description
 
 ## Overview
 
-graph-risk-agent flags suspicious user accounts with a GNN, then uses an LLM agent to resolve the flagged cases an investigator would normally work. A **case** is one account whose risk score falls in the review band: too risky to ignore, not certain enough to block automatically. The agent either **confirms fraud** (suspend the account) or **clears it** (dismiss the alert), citing its evidence. The decision is applied without a human only when the agent's calibrated confidence clears a threshold set for 99% precision. Every other case goes to an investigator with the evidence already gathered.
+user-graph-fraud-review-agent flags suspicious user accounts with a GNN, then uses an LLM agent to resolve the flagged cases an investigator would normally work. A **case** is one account whose risk score falls in the review band: too risky to ignore, not certain enough to block automatically. The agent either **confirms fraud** (suspend the account) or **clears it** (dismiss the alert), citing its evidence. The decision is applied without a human only when the agent's calibrated confidence clears a threshold set for 99% precision. Every other case goes to an investigator with the evidence already gathered.
 
 **Example (illustrative).** Account U-4821 scores 0.62, inside the review band. The agent calls its tools and finds:
 
@@ -91,7 +91,7 @@ The headline metric is the automation rate at 99% precision on auto-resolved cas
 
 GNN scoring runs offline as a batch job. The online path is one API call: the agent gathers evidence through tools and a confidence gate decides whether a human sees the case.
 
-&#91;embedded content: graph-risk-agent architecture · offline scoring, online agent, confidence gate\]
+&#91;embedded content: user-graph-fraud-review-agent architecture · offline scoring, online agent, confidence gate\]
 
 The deployment shows the system working end to end and stays small on purpose: S3 for data and artifacts, DynamoDB for scores and the case log, Lambda for the four tools, Bedrock AgentCore Runtime and a Bedrock model for the agent, API Gateway for the endpoint, and CloudWatch for latency and decision logs. Infrastructure is defined in AWS CDK or SAM so `make deploy` rebuilds it, and the whole stack stays near zero cost when idle.
 

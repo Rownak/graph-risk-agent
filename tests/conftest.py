@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from graph_risk_agent.data.graph import Graph
+from user_graph_fraud_review_agent.data.graph import Graph
 
 
 @pytest.fixture

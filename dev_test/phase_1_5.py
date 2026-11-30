@@ -11,11 +11,11 @@ from collections import Counter
 
 import numpy as np
 
-from graph_risk_agent.agent.bedrock import make_client
-from graph_risk_agent.agent.loop import run_agent
-from graph_risk_agent.agent.tools import load_scores
-from graph_risk_agent.config import artifact_dir, compose_config
-from graph_risk_agent.decision.gate import apply_gate
+from user_graph_fraud_review_agent.agent.bedrock import make_client
+from user_graph_fraud_review_agent.agent.loop import run_agent
+from user_graph_fraud_review_agent.agent.tools import load_scores
+from user_graph_fraud_review_agent.config import artifact_dir, compose_config
+from user_graph_fraud_review_agent.decision.gate import apply_gate
 
 # Approximate Nova Micro on-demand prices in USD per 1M tokens (from memory; check current pricing).
 PRICE_IN, PRICE_OUT = 0.035, 0.14

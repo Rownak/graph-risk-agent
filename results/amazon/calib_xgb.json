@@ -1,8 +1,8 @@
 {
   "exp": "calib_xgb",
   "dataset": "amazon",
-  "git_hash": "345b5135f27b66643879b6d933815004516bea6c",
-  "timestamp": "2026-11-29T03:51:36.186199+00:00",
+  "git_hash": "c075eb316fa0a1e29070d98e64268965ddf2cf12",
+  "timestamp": "2026-11-30T17:51:25.951884+00:00",
   "seeds": [
     0,
     1,

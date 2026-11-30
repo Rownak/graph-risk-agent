@@ -2,11 +2,11 @@ import csv
 
 import numpy as np
 
-from graph_risk_agent.config import compose_config
-from graph_risk_agent.data.splits import make_splits
-from graph_risk_agent.decision.bands import assign_band
-from graph_risk_agent.decision.batch_score import COLUMNS, build_rows, write_scores
-from graph_risk_agent.decision.calibrate import fit_calibrator
+from user_graph_fraud_review_agent.config import compose_config
+from user_graph_fraud_review_agent.data.splits import make_splits
+from user_graph_fraud_review_agent.decision.bands import assign_band
+from user_graph_fraud_review_agent.decision.batch_score import COLUMNS, build_rows, write_scores
+from user_graph_fraud_review_agent.decision.calibrate import fit_calibrator
 
 
 def test_assign_band_boundaries():

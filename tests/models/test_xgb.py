@@ -5,10 +5,10 @@ import pytest
 from omegaconf import OmegaConf
 from xgboost import XGBClassifier
 
-from graph_risk_agent.config import compose_config
-from graph_risk_agent.data.splits import make_splits
-from graph_risk_agent.models import xgb as xgb_mod
-from graph_risk_agent.models.xgb import (
+from user_graph_fraud_review_agent.config import compose_config
+from user_graph_fraud_review_agent.data.splits import make_splits
+from user_graph_fraud_review_agent.models import xgb as xgb_mod
+from user_graph_fraud_review_agent.models.xgb import (
     evaluate,
     parse_seeds,
     recall_at_precision,

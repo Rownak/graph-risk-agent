@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 ## Project
-graph-risk-agent: GNN-based fraud-ring detection on a multi-relation user graph, plus an evidence-grounded LLM agent that auto-resolves review cases only above a calibrated confidence threshold.
+user-graph-fraud-review-agent: GNN-based fraud-ring detection on a multi-relation user graph, plus an evidence-grounded LLM agent that auto-resolves review cases only above a calibrated confidence threshold.
 
 - Source of truth: `docs/project-description.md` (problem, hypotheses H1–H6, experiments E1–E6, metrics, AWS scope, deferred list).
 - Specs: `spec/`. Plan index: `tasks/plan.md` (sprint table with status and end-to-end commands). Tasks: `tasks/sprint-N.md`.
