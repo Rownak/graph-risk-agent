@@ -1,7 +1,7 @@
-from graph_risk_agent.config import compose_config
-from graph_risk_agent.data.label_view import train_label_view
-from graph_risk_agent.data.load import load_graph
-from graph_risk_agent.data.splits import get_splits
+from user_graph_fraud_review_agent.config import compose_config
+from user_graph_fraud_review_agent.data.label_view import train_label_view
+from user_graph_fraud_review_agent.data.load import load_graph
+from user_graph_fraud_review_agent.data.splits import get_splits
 
 cfg = compose_config()
 g = load_graph(cfg.data)

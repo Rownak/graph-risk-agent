@@ -1,8 +1,13 @@
 import numpy as np
 import pytest
 
-from graph_risk_agent.data.splits import Split
-from graph_risk_agent.decision.calibrate import brier, calibrate_seed, ece, fit_calibrator
+from user_graph_fraud_review_agent.data.splits import Split
+from user_graph_fraud_review_agent.decision.calibrate import (
+    brier,
+    calibrate_seed,
+    ece,
+    fit_calibrator,
+)
 
 
 def test_ece_perfect_and_worst():

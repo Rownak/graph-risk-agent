@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from graph_risk_agent.results import write_result
+from user_graph_fraud_review_agent.results import write_result
 
 CFG = {"model": "xgb", "lr": 0.1}
 

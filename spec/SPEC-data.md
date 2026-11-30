@@ -67,7 +67,7 @@ The splits ratios (0.4 / 0.2 / 0.4) and seeds (0–4) live in a shared config (`
 - Select a dataset in any entry point: `dataset=yelpchi` (Hydra override)
 
 ## Project structure
-`src/graph_risk_agent/data/{graph,load,splits,label_view}.py`, `src/graph_risk_agent/config.py` (`compose_config`), `configs/{config.yaml,data/,split/}`, `tests/data/`, `dev_test/`. `artifacts/` and `data/raw/` are git-ignored.
+`src/user_graph_fraud_review_agent/data/{graph,load,splits,label_view}.py`, `src/user_graph_fraud_review_agent/config.py` (`compose_config`), `configs/{config.yaml,data/,split/}`, `tests/data/`, `dev_test/`. `artifacts/` and `data/raw/` are git-ignored.
 
 ## Code style
 Python 3.11, type hints, Google-style docstrings (CLAUDE.md), ruff. `numpy.random.default_rng(seed)` for all randomness. No dataset names, relation names or sizes in code outside tests and configs.

@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from graph_risk_agent.agent.schema import AgentOutput
-from graph_risk_agent.cli import main
+from user_graph_fraud_review_agent.agent.schema import AgentOutput
+from user_graph_fraud_review_agent.cli import main
 
 ROWS = [
     (0, 0.01, "clear"),

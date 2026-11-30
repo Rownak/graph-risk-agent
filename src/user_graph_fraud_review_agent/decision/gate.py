@@ -1,7 +1,7 @@
 """Confidence gate and rule actions for out-of-band users."""
 
-from graph_risk_agent.agent.schema import AgentOutput, Evidence
-from graph_risk_agent.agent.tools import ScoresTable, risk_score
+from user_graph_fraud_review_agent.agent.schema import AgentOutput, Evidence
+from user_graph_fraud_review_agent.agent.tools import ScoresTable, risk_score
 
 
 def gate(confidence: float, tau: float, error: str | None) -> str:

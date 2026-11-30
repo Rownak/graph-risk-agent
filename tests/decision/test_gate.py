@@ -1,7 +1,7 @@
 import pytest
 
-from graph_risk_agent.agent.schema import AgentOutput
-from graph_risk_agent.decision.gate import apply_gate, gate, rule_output
+from user_graph_fraud_review_agent.agent.schema import AgentOutput
+from user_graph_fraud_review_agent.decision.gate import apply_gate, gate, rule_output
 
 TAU = 0.9
 TABLE = {

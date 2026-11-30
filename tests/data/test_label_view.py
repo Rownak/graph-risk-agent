@@ -1,7 +1,7 @@
 import numpy as np
 
-from graph_risk_agent.data.label_view import train_label_view
-from graph_risk_agent.data.splits import make_splits
+from user_graph_fraud_review_agent.data.label_view import train_label_view
+from user_graph_fraud_review_agent.data.splits import make_splits
 
 
 def test_only_train_labels_visible(synthetic_graph):

@@ -1,8 +1,8 @@
 import pytest
 from omegaconf import OmegaConf
 
-from graph_risk_agent.agent.bedrock import converse, make_client, tool_use_blocks
-from graph_risk_agent.config import CONFIG_DIR
+from user_graph_fraud_review_agent.agent.bedrock import converse, make_client, tool_use_blocks
+from user_graph_fraud_review_agent.config import CONFIG_DIR
 
 CFG = OmegaConf.load(CONFIG_DIR / "agent" / "default.yaml")
 

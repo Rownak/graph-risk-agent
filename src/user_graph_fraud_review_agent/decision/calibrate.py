@@ -9,12 +9,12 @@ from omegaconf import DictConfig
 from sklearn.isotonic import IsotonicRegression
 from xgboost import XGBClassifier
 
-from graph_risk_agent.config import artifact_dir, compose_config
-from graph_risk_agent.data.graph import Graph
-from graph_risk_agent.data.load import load_graph
-from graph_risk_agent.data.splits import Split, get_splits
-from graph_risk_agent.models.xgb import predict_raw
-from graph_risk_agent.results import write_result
+from user_graph_fraud_review_agent.config import artifact_dir, compose_config
+from user_graph_fraud_review_agent.data.graph import Graph
+from user_graph_fraud_review_agent.data.load import load_graph
+from user_graph_fraud_review_agent.data.splits import Split, get_splits
+from user_graph_fraud_review_agent.models.xgb import predict_raw
+from user_graph_fraud_review_agent.results import write_result
 
 logger = logging.getLogger(__name__)
 
@@ -85,7 +85,9 @@ def calibrate_seed(
 def load_xgb(path) -> XGBClassifier:
     """Load a saved XGBoost model, with a hint if it is missing."""
     if not path.exists():
-        raise FileNotFoundError(f"{path} not found; run graph_risk_agent.models.xgb first")
+        raise FileNotFoundError(
+            f"{path} not found; run user_graph_fraud_review_agent.models.xgb first"
+        )
     model = XGBClassifier()
     model.load_model(path)
     return model
@@ -117,7 +119,7 @@ def run(cfg: DictConfig, graph: Graph, seeds: list[int]) -> dict[int, dict[str, 
 
 
 def main(argv: list[str] | None = None) -> None:
-    """CLI: ``python -m graph_risk_agent.decision.calibrate [hydra overrides]``."""
+    """CLI: ``python -m user_graph_fraud_review_agent.decision.calibrate [hydra overrides]``."""
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     cfg = compose_config(list(sys.argv[1:] if argv is None else argv))
     graph = load_graph(cfg.data)

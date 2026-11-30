@@ -7,10 +7,10 @@ from typing import Any
 from omegaconf import DictConfig
 from pydantic import ValidationError
 
-from graph_risk_agent.agent.bedrock import converse, tool_use_blocks
-from graph_risk_agent.agent.prompts import SYSTEM_PROMPT, case_prompt, retry_prompt
-from graph_risk_agent.agent.schema import AgentOutput, LLMAnswer
-from graph_risk_agent.agent.tools import RISK_SCORE_SPEC, ScoresTable, risk_score
+from user_graph_fraud_review_agent.agent.bedrock import converse, tool_use_blocks
+from user_graph_fraud_review_agent.agent.prompts import SYSTEM_PROMPT, case_prompt, retry_prompt
+from user_graph_fraud_review_agent.agent.schema import AgentOutput, LLMAnswer
+from user_graph_fraud_review_agent.agent.tools import RISK_SCORE_SPEC, ScoresTable, risk_score
 
 logger = logging.getLogger(__name__)
 

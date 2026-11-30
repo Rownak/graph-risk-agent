@@ -2,8 +2,8 @@ import json
 
 from omegaconf import OmegaConf
 
-from graph_risk_agent.agent.loop import run_agent
-from graph_risk_agent.config import CONFIG_DIR
+from user_graph_fraud_review_agent.agent.loop import run_agent
+from user_graph_fraud_review_agent.config import CONFIG_DIR
 
 CFG = OmegaConf.load(CONFIG_DIR / "agent" / "default.yaml")
 TABLE = {7: {"user_id": 7, "score_cal": 0.55, "band": "review", "model_id": "xgb_seed0"}}

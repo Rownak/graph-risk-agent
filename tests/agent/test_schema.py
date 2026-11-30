@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from graph_risk_agent.agent.schema import AgentOutput
+from user_graph_fraud_review_agent.agent.schema import AgentOutput
 
 EV = {"claim": "c", "tool": "risk_score", "tool_output_ref": "r1"}
 

@@ -2,8 +2,8 @@
 
 import numpy as np
 
-from graph_risk_agent.data.graph import Graph
-from graph_risk_agent.data.splits import Split
+from user_graph_fraud_review_agent.data.graph import Graph
+from user_graph_fraud_review_agent.data.splits import Split
 
 
 def train_label_view(graph: Graph, split: Split) -> np.ndarray:

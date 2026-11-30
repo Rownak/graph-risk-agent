@@ -1,4 +1,4 @@
-from graph_risk_agent.agent.tools import RISK_SCORE_SPEC, load_scores, risk_score
+from user_graph_fraud_review_agent.agent.tools import RISK_SCORE_SPEC, load_scores, risk_score
 
 TABLE = {7: {"user_id": 7, "score_cal": 0.512345, "band": "review", "model_id": "xgb_seed0"}}
 

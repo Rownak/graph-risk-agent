@@ -2,8 +2,8 @@ import numpy as np
 import pytest
 from omegaconf import OmegaConf
 
-from graph_risk_agent.config import compose_config
-from graph_risk_agent.data.load import REPO_ROOT, load_graph
+from user_graph_fraud_review_agent.config import compose_config
+from user_graph_fraud_review_agent.data.load import REPO_ROOT, load_graph
 
 PAPER_TABLE2 = {  # undirected edge counts, CARE-GNN paper Table 2
     "amazon": {"upu": 175608, "usu": 3566479, "uvu": 1036737},

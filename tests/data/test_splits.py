@@ -1,9 +1,9 @@
 import numpy as np
 import pytest
 
-from graph_risk_agent.config import compose_config
-from graph_risk_agent.data.load import REPO_ROOT, load_graph
-from graph_risk_agent.data.splits import get_splits, make_splits
+from user_graph_fraud_review_agent.config import compose_config
+from user_graph_fraud_review_agent.data.load import REPO_ROOT, load_graph
+from user_graph_fraud_review_agent.data.splits import get_splits, make_splits
 
 RATIOS = (0.4, 0.2, 0.4)
 

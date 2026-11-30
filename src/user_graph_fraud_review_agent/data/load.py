@@ -7,8 +7,8 @@ import numpy as np
 import scipy.io
 from omegaconf import DictConfig
 
-from graph_risk_agent.config import CONFIG_DIR
-from graph_risk_agent.data.graph import Graph
+from user_graph_fraud_review_agent.config import CONFIG_DIR
+from user_graph_fraud_review_agent.data.graph import Graph
 
 logger = logging.getLogger(__name__)
 

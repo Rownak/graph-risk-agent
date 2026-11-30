@@ -25,15 +25,15 @@ Calibration quality (H5 groundwork, reported fully in E4). Baseline: uncalibrate
   - otherwise `human`
   - A review-band case never gets `rule`.
 - **Out-of-band rule action:** `clear` gives `dismiss` and `block` gives `suspend`, both with `route = rule` and no LLM call.
-- `batch_score` CLI: `uv run python -m graph_risk_agent.decision.batch_score dataset=amazon`.
+- `batch_score` CLI: `uv run python -m user_graph_fraud_review_agent.decision.batch_score dataset=amazon`.
 
 ## Commands
 - `uv run pytest tests/decision`
-- `uv run python -m graph_risk_agent.decision.batch_score dataset=amazon`
+- `uv run python -m user_graph_fraud_review_agent.decision.batch_score dataset=amazon`
 - Lint: `uv run ruff check .`
 
 ## Project structure
-`src/graph_risk_agent/decision/{calibrate,bands,batch_score,gate}.py`, `configs/decision/default.yaml`, `tests/decision/`.
+`src/user_graph_fraud_review_agent/decision/{calibrate,bands,batch_score,gate}.py`, `configs/decision/default.yaml`, `tests/decision/`.
 
 ## Code style
 Google-style docstrings, type hints. Thresholds and τ come from config only.

@@ -34,7 +34,9 @@ def load_scores(path: Path) -> ScoresTable:
         FileNotFoundError: If the table is missing (run batch_score first).
     """
     if not path.exists():
-        raise FileNotFoundError(f"{path} not found; run graph_risk_agent.decision.batch_score")
+        raise FileNotFoundError(
+            f"{path} not found; run user_graph_fraud_review_agent.decision.batch_score"
+        )
     with open(path, newline="") as f:
         return {
             int(r["user_id"]): {

@@ -3,7 +3,7 @@
 ## Phase 1.1: Scaffold and riskiest dependencies
 
 ### Implemented
-- **1.1.1 Scaffold:** uv project (Python 3.11.15 via `uv python install 3.11`), `src/graph_risk_agent`, ruff (Google docstrings enforced in `src/`), pytest (`live` marker skipped by default), Makefile (`train` stub, `test`, `lint`), Hydra root config `configs/config.yaml`, `compose_config()` in `config.py`.
+- **1.1.1 Scaffold:** uv project (Python 3.11.15 via `uv python install 3.11`), `src/user_graph_fraud_review_agent`, ruff (Google docstrings enforced in `src/`), pytest (`live` marker skipped by default), Makefile (`train` stub, `test`, `lint`), Hydra root config `configs/config.yaml`, `compose_config()` in `config.py`.
 - **1.1.2 Loader:** `load_graph(cfg)` reads a `.mat` file from the dataset YAML, returns a numpy-only `Graph`, and raises if any stat differs from the config's `expected` block. Loader used: `scipy.io.loadmat` (no DGL).
 - **1.1.3 Bedrock smoke:** `agent/bedrock.py` (`make_client`, `converse`, `tool_use_blocks`) and `configs/agent/default.yaml`. One live Converse call to `us.amazon.nova-micro-v1:0` in `us-east-1` returned a tool-use block.
 
@@ -21,12 +21,12 @@ Edge counts are exactly 2x the CARE-GNN paper's Table 2. Relations are symmetric
 ### Decisions and deviations
 - Config field is `mat_keys`, not `keys`: `DictConfig.keys()` shadows an attribute named `keys`. `SPEC-data` updated.
 - `dataset=<name>` is mapped by `compose_config` to the Hydra `data` group (`data=<name>`), because a defaults-list interpolation on `${dataset}` failed to resolve.
-- `.gitignore`: the existing bare `data/` pattern would have ignored `src/graph_risk_agent/data/`, `configs/data/` and `tests/data/`. Anchored it to `/data/`.
+- `.gitignore`: the existing bare `data/` pattern would have ignored `src/user_graph_fraud_review_agent/data/`, `configs/data/` and `tests/data/`. Anchored it to `/data/`.
 - `make` is not installed on this Windows machine, so the Makefile targets were not run. The underlying `uv run` commands were run directly.
 - Region (`us-east-1`) comes from the existing AWS config and no profile is set. Both are defaults in `configs/agent/default.yaml`.
 
 ### Files
-Created: `pyproject.toml`, `.python-version`, `Makefile`, `uv.lock`, `configs/config.yaml`, `configs/data/{amazon,yelpchi}.yaml`, `configs/agent/default.yaml`, `src/graph_risk_agent/{__init__,config}.py`, `src/graph_risk_agent/data/{__init__,graph,load}.py`, `src/graph_risk_agent/agent/{__init__,bedrock}.py`, `tests/test_import.py`, `tests/data/test_load.py`, `tests/agent/test_bedrock_smoke.py`, `dev_test/{__init__,phase_1_1}.py`. Modified: `.gitignore`, specs and task files (status, wording).
+Created: `pyproject.toml`, `.python-version`, `Makefile`, `uv.lock`, `configs/config.yaml`, `configs/data/{amazon,yelpchi}.yaml`, `configs/agent/default.yaml`, `src/user_graph_fraud_review_agent/{__init__,config}.py`, `src/user_graph_fraud_review_agent/data/{__init__,graph,load}.py`, `src/user_graph_fraud_review_agent/agent/{__init__,bedrock}.py`, `tests/test_import.py`, `tests/data/test_load.py`, `tests/agent/test_bedrock_smoke.py`, `dev_test/{__init__,phase_1_1}.py`. Modified: `.gitignore`, specs and task files (status, wording).
 
 ### Tests and commands
 - `uv sync && uv run ruff check . && uv run pytest` -> 9 passed, 1 deselected (live)
@@ -53,7 +53,7 @@ None yet (no `results/*.json` until phase 1.3).
 train 3,455 / val 1,728 / test 3,456. Fraud rate train 9.49% / val 9.49% / test 9.52%. Train-label view exposes 3,455 labels.
 
 ### Files
-Created: `src/graph_risk_agent/data/{splits,label_view}.py`, `src/graph_risk_agent/results.py`, `configs/split/default.yaml`, `tests/data/{conftest,test_splits,test_label_view}.py`, `tests/test_results.py`, `dev_test/phase_1_2.py`. Modified: `configs/config.yaml`.
+Created: `src/user_graph_fraud_review_agent/data/{splits,label_view}.py`, `src/user_graph_fraud_review_agent/results.py`, `configs/split/default.yaml`, `tests/data/{conftest,test_splits,test_label_view}.py`, `tests/test_results.py`, `dev_test/phase_1_2.py`. Modified: `configs/config.yaml`.
 
 ### Tests and commands
 - `uv run ruff check . && uv run pytest` -> 20 passed, 1 deselected (live); includes phase 1.1's tests
@@ -93,13 +93,13 @@ Scores table (seed-0 model): clear 7,857, review 128, block 654. Review by split
 - `models/xgb.py` accepts `--seeds` plus Hydra overrides (`dataset=...`).
 
 ### Files
-Created: `src/graph_risk_agent/models/{__init__,xgb}.py`, `src/graph_risk_agent/decision/{__init__,calibrate,bands,batch_score}.py`, `configs/model/xgb.yaml`, `configs/decision/default.yaml`, `tests/models/test_xgb.py`, `tests/decision/{test_calibrate,test_batch_score}.py`, `dev_test/phase_1_3.py`. Modified: `configs/config.yaml` (model, decision and agent groups), `src/graph_risk_agent/config.py` (`artifact_dir`), `tests/conftest.py` (moved from `tests/data/`).
+Created: `src/user_graph_fraud_review_agent/models/{__init__,xgb}.py`, `src/user_graph_fraud_review_agent/decision/{__init__,calibrate,bands,batch_score}.py`, `configs/model/xgb.yaml`, `configs/decision/default.yaml`, `tests/models/test_xgb.py`, `tests/decision/{test_calibrate,test_batch_score}.py`, `dev_test/phase_1_3.py`. Modified: `configs/config.yaml` (model, decision and agent groups), `src/user_graph_fraud_review_agent/config.py` (`artifact_dir`), `tests/conftest.py` (moved from `tests/data/`).
 
 ### Tests and commands
 - `uv run ruff check . && uv run pytest` -> 32 passed, 1 deselected (live)
-- `uv run python -m graph_risk_agent.models.xgb --seeds 0-4`
-- `uv run python -m graph_risk_agent.decision.calibrate`
-- `uv run python -m graph_risk_agent.decision.batch_score`
+- `uv run python -m user_graph_fraud_review_agent.models.xgb --seeds 0-4`
+- `uv run python -m user_graph_fraud_review_agent.decision.calibrate`
+- `uv run python -m user_graph_fraud_review_agent.decision.batch_score`
 - `uv run python -m dev_test.phase_1_3`
 
 ## Phase 1.4: 1-tool agent, gate and CLI
@@ -125,7 +125,7 @@ Created: `src/graph_risk_agent/models/{__init__,xgb}.py`, `src/graph_risk_agent/
 Only one live review case was run here. The 20-case run and its valid-JSON rate are task 1.5.2.
 
 ### Files
-Created: `src/graph_risk_agent/agent/{schema,tools,prompts,loop}.py`, `src/graph_risk_agent/decision/gate.py`, `src/graph_risk_agent/cli.py`, `tests/agent/{test_schema,test_tools,test_loop}.py`, `tests/decision/test_gate.py`, `tests/test_cli.py`, `dev_test/phase_1_4.py`. Modified: `configs/agent/default.yaml`, `pyproject.toml` (script entry), `spec/SPEC-agent.md`.
+Created: `src/user_graph_fraud_review_agent/agent/{schema,tools,prompts,loop}.py`, `src/user_graph_fraud_review_agent/decision/gate.py`, `src/user_graph_fraud_review_agent/cli.py`, `tests/agent/{test_schema,test_tools,test_loop}.py`, `tests/decision/test_gate.py`, `tests/test_cli.py`, `dev_test/phase_1_4.py`. Modified: `configs/agent/default.yaml`, `pyproject.toml` (script entry), `spec/SPEC-agent.md`.
 
 ### Tests and commands
 - `uv run ruff check . && uv run pytest` -> 62 passed, 1 deselected (live)

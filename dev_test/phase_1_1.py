@@ -1,7 +1,7 @@
 import logging
 
-from graph_risk_agent.config import compose_config
-from graph_risk_agent.data.load import load_graph
+from user_graph_fraud_review_agent.config import compose_config
+from user_graph_fraud_review_agent.data.load import load_graph
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 
